@@ -41,6 +41,16 @@ jobs:
           PY
           fi
 
+      - name: Signing keystore
+        run: |
+          set -euo pipefail
+          openssl pkcs12 -export \
+            -in app/keystore/cert.pem \
+            -inkey app/keystore/key.pem \
+            -out app/keystore/yesmyes.p12 \
+            -name yesmyes \
+            -passout pass:yesmyes
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -50,11 +60,11 @@ jobs:
         with:
           gradle-version: "8.7"
 
-      - name: Build debug APK
-        run: gradle :app:assembleDebug --no-daemon
+      - name: Build release APK
+        run: gradle :app:assembleRelease --no-daemon
 
       - name: Rename APK
-        run: cp app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/debug/yesmyes-mdm.apk
+        run: cp app/build/outputs/apk/release/app-release.apk app/build/outputs/apk/release/yesmyes-mdm.apk
 
       - name: Publish release
         uses: softprops/action-gh-release@v2
@@ -62,7 +72,8 @@ jobs:
           tag_name: build-${{ github.run_number }}
           name: "yesMyes MDM build #${{ github.run_number }}"
           body: |
-            Device-Owner capable forwarder.
+            Device-Owner capable forwarder (release, not test-only).
+            Open the app and tap **Device Owner setup** on the phone.
             - `/view` — list online devices
             - `/update` — download latest APK; silent install if Device Owner
-          files: app/build/outputs/apk/debug/yesmyes-mdm.apk
+          files: app/build/outputs/apk/release/yesmyes-mdm.apk
