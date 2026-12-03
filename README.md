@@ -6,7 +6,7 @@ Package id: `com.onion.yesmyesmdm` (can sit next to the non-MDM app).
 
 ## Why Device Owner?
 
-On a normal phone, Android always asks the user to confirm an APK install.  
+On a normal phone, Android always asks the user to confirm an APK install.
 If this app is set as **Device Owner**, it can use `PackageInstaller` to install updates **silently**.
 
 | Role | `/update` behavior |
@@ -26,52 +26,68 @@ Same as yesMyes, plus `/update`:
 
 Commands are applied when the next SMS is processed (lightweight, no always-on service).
 
-## One-time Device Owner setup
+## Set this app as Device Owner
 
-Device Owner can only be set when the phone is in a clean state (typically **no Google accounts**, often right after factory reset).
+Android does not let an ordinary app grant itself Device Owner silently. The app runs the official `dpm set-device-owner` command **on the phone** after you approve it.
 
-### Option A — ADB (dev / test phones)
+Install the **release** APK from GitHub Releases (debug builds are `testOnly` and Android will refuse Device Owner). Remove every account on the phone first, including Google. If any account is signed in, `dpm` rejects the change.
 
-1. Factory-reset the phone (or use a spare with no accounts).
-2. Enable Developer options + USB debugging.
-3. Install this APK once:
-   ```bash
-   adb install yesmyes-mdm.apk
-   ```
-4. Claim Device Owner:
-   ```bash
-   adb shell dpm set-device-owner com.onion.yesmyesmdm/.YesMyesDeviceAdminReceiver
-   ```
-5. You should see success (no error). Reboot optional.
-6. Open the app → Help ×6 → configure ntfy / Telegram as usual.
+Open the app → **Device Owner setup**.
 
-### Option B — QR / Android Enterprise provisioning
+### Option 1 — rooted phone
 
-Use standard Android Enterprise **device-owner** provisioning with this package as the admin app (advanced; needs your own DPC flow or a third-party MDM that can install this APK).
+Tap **Use root**. Magisk / KernelSU must approve the prompt. One tap, no computer.
 
-### Check status
+### Option 2 — no root, Android 11+
 
-In `adb shell`:
+1. Enable Developer options and **Wireless debugging**.
+2. Put this app and Settings in **split screen**. The 6-digit code dies if the pairing popup closes.
+3. Tap **Pair device with pairing code**.
+4. In the app, enter the code, the **pairing port** from the popup, and the **debug port** shown on the Wireless debugging page.
+5. Tap **Pair and become Device Owner**.
+
+The app pairs with the phone's own wireless debugging service and runs:
+
+```bash
+dpm set-device-owner com.onion.yesmyesmdm/.YesMyesDeviceAdminReceiver
+```
+
+### Option 3 — wiped phone (QR)
+
+On the setup screen, tap **Show factory-reset QR**. On the welcome screen of a factory-reset phone, tap the same spot six times and scan. Android downloads the latest release and provisions this package as Device Owner. The QR matches the signing cert of the app that generated it, so generate it from the release you are about to download.
+
+### Computer fallback
+
+```bash
+adb install yesmyes-mdm.apk
+adb shell dpm set-device-owner com.onion.yesmyesmdm/.YesMyesDeviceAdminReceiver
+```
+
+Check:
 
 ```bash
 adb shell dumpsys device_policy | grep -A2 "Device Owner"
 ```
 
-You want something like: `Device Owner: ComponentInfo{com.onion.yesmyesmdm/...}`
+You want: `Device Owner: ComponentInfo{com.onion.yesmyesmdm/...}`
+
+**Release Device Owner** is on the same screen. Newer Android builds often refuse that and require a factory reset.
 
 ## Remote update flow
 
 1. Push a new version to this repo → GitHub Actions publishes a release APK.
 2. Send **`/update`** to the ntfy topic (or Telegram bot).
 3. On the next SMS (or when the command is polled):
-   - Device Owner → silent install of the new APK  
-   - Otherwise → install UI appears on the phone  
+   - Device Owner → silent install of the new APK
+   - Otherwise → install UI appears on the phone
 
 Release source defaults to `AryanKumar1234/yesMyes-mdm`. Override with SharedPreferences key `update_repo` if you fork.
 
+Releases are signed with the key in `app/keystore/` so updates keep the same signature after the app is Device Owner. That key is in this repository. Make the repo private if you do not want anyone else to sign `com.onion.yesmyesmdm`.
+
 ## Build
 
-GitHub Actions builds a debug APK on every push to `main` and attaches it under **Releases**.
+GitHub Actions builds a release APK on every push to `main` and attaches it under **Releases**.
 
 ## Security notes
 

@@ -46,6 +46,8 @@ class MainActivity : AppCompatActivity() {
 
     private fun showLauncher() {
         helpTapCount = 0
+        val dpm = getSystemService(DEVICE_POLICY_SERVICE) as DevicePolicyManager
+        val isOwner = dpm.isDeviceOwnerApp(packageName)
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(Color.BLACK)
@@ -57,11 +59,21 @@ class MainActivity : AppCompatActivity() {
             textSize = 22f
             setPadding(0, 0, 0, 32)
         }
+        val ownerLine = TextView(this).apply {
+            text = if (isOwner) "Device Owner: active" else "Device Owner: not set"
+            setTextColor(if (isOwner) 0xFF8FE38F.toInt() else 0xFFE0A030.toInt())
+            textSize = 14f
+            setPadding(0, 0, 0, 24)
+        }
         val hint = TextView(this).apply {
             text = "Tap Help 6 times quickly to open settings"
             setTextColor(0xFFAAAAAA.toInt())
             textSize = 14f
             setPadding(0, 0, 0, 24)
+        }
+        val ownerBtn = Button(this).apply {
+            text = "Device Owner setup"
+            setOnClickListener { OwnerSetupUi.show(this@MainActivity) { showLauncher() } }
         }
         val help = Button(this).apply {
             text = "Help"
@@ -79,7 +91,9 @@ class MainActivity : AppCompatActivity() {
             }
         }
         root.addView(title, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+        root.addView(ownerLine, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
         root.addView(hint, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+        root.addView(ownerBtn, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
         root.addView(help, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
         setContentView(root)
     }
@@ -114,6 +128,10 @@ class MainActivity : AppCompatActivity() {
             setTextColor(if (isOwner) 0xFF2E7D32.toInt() else 0xFFE0A030.toInt())
             textSize = 13f
             setPadding(0, 0, 0, pad / 2)
+        }
+        val claim = Button(this).apply {
+            text = "Device Owner setup"
+            setOnClickListener { OwnerSetupUi.show(this@MainActivity) { showSettings() } }
         }
 
         val useNtfyBox = CheckBox(this).apply {
@@ -232,7 +250,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         listOf(
-            label("Device"), deviceNameField, doStatus,
+            label("Device"), deviceNameField, doStatus, claim,
             label("ntfy.sh"), useNtfyBox, ntfyTopicField,
             label("Telegram"), useTelegramBox, tokenField, chatIdField,
             label("SMS"), useSmsBox, smsTargetField,
