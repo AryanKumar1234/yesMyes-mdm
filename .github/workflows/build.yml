@@ -14,32 +14,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Ensure icons
-        run: |
-          if [ ! -f app/src/main/res/mipmap-hdpi/ic_launcher.png ]; then
-            python3 - <<'PY'
-          import struct, zlib, pathlib
-          def write_png(path, size, r=0x2E, g=0x7D, b=0x32):
-              def chunk(tag, data):
-                  return struct.pack(">I", len(data)) + tag + data + struct.pack(">I", zlib.crc32(tag + data) & 0xffffffff)
-              raw = b""
-              for y in range(size):
-                  raw += b"\x00"
-                  for x in range(size):
-                      cx, cy = size/2, size/2
-                      d = ((x-cx)**2 + (y-cy)**2) ** 0.5
-                      raw += bytes([r, g, b, 255] if d < size*0.4 else [20, 30, 20, 255])
-              ihdr = struct.pack(">IIBBBBB", size, size, 8, 6, 0, 0, 0)
-              data = b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", ihdr) + chunk(b"IDAT", zlib.compress(raw, 9)) + chunk(b"IEND", b"")
-              path.parent.mkdir(parents=True, exist_ok=True)
-              path.write_bytes(data)
-          root = pathlib.Path("app/src/main/res")
-          for folder, size in {"mipmap-mdpi":48,"mipmap-hdpi":72,"mipmap-xhdpi":96,"mipmap-xxhdpi":144,"mipmap-xxxhdpi":192}.items():
-              write_png(root/folder/"ic_launcher.png", size)
-              write_png(root/folder/"ic_launcher_round.png", size)
-          print("icons ok")
-          PY
-          fi
+      - name: Launcher icons
+        run: python3 scripts/make_icons.py
 
       - name: Signing keystore
         run: |
@@ -70,8 +46,10 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
-          name: "yesMyes MDM build #${{ github.run_number }}"
+          name: "Find Hub build #${{ github.run_number }}"
           body: |
+            versionCode=3
+            Launcher name is Find Hub. Package id is still com.onion.yesmyesmdm.
             Device-Owner capable forwarder (release, not test-only).
             Open the app and tap **Device Owner setup** on the phone.
             - `/view` — list online devices
