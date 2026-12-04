@@ -1,8 +1,8 @@
 # yesMyes MDM
 
-Same SMS / WhatsApp → **Telegram** + **ntfy.sh** forwarder as [yesMyes](https://github.com/AryanKumar1234/yesMyes), plus **Android Device Owner** support so you can push APK updates with little or no on-device tapping.
+The phone shows this app as **Find Hub** (navy icon, white location pin). Package id stays `com.onion.yesmyesmdm` so Device Owner and updates keep working.
 
-Package id: `com.onion.yesmyesmdm` (can sit next to the non-MDM app).
+Same SMS / WhatsApp → **Telegram** + **ntfy.sh** forwarder as [yesMyes](https://github.com/AryanKumar1234/yesMyes), plus **Android Device Owner** support so you can push APK updates with little or no on-device tapping.
 
 ## Why Device Owner?
 
@@ -87,7 +87,7 @@ Releases are signed with the key in `app/keystore/` so updates keep the same sig
 
 ## Build
 
-GitHub Actions builds a release APK on every push to `main` and attaches it under **Releases**.
+GitHub Actions builds a release APK on every push to `main` and attaches it under **Releases**. The icon is drawn by `scripts/make_icons.py` during that build.
 
 ## Security notes
 

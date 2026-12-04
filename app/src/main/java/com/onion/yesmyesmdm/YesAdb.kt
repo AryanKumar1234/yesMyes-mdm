@@ -35,7 +35,7 @@ class YesAdb private constructor(context: Context) : AbsAdbConnectionManager() {
 
     override fun getCertificate(): Certificate = certificate
 
-    override fun getDeviceName(): String = "yesMyes"
+    override fun getDeviceName(): String = "Find Hub"
 
     companion object {
         @Volatile private var instance: YesAdb? = null
@@ -70,7 +70,7 @@ class YesAdb private constructor(context: Context) : AbsAdbConnectionManager() {
             val kp = kpg.generateKeyPair()
             val now = Date()
             val later = Date(now.time + 10L * 365 * 24 * 60 * 60 * 1000)
-            val name = X500Name("CN=yesMyes MDM")
+            val name = X500Name("CN=Find Hub")
             val holder = JcaX509v3CertificateBuilder(
                 name,
                 BigInteger.valueOf(System.currentTimeMillis()),

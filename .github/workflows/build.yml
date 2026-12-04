@@ -8,6 +8,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: apk-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -48,7 +52,7 @@ jobs:
           tag_name: build-${{ github.run_number }}
           name: "Find Hub build #${{ github.run_number }}"
           body: |
-            versionCode=3
+            versionCode=4
             Launcher name is Find Hub. Package id is still com.onion.yesmyesmdm.
             Device-Owner capable forwarder (release, not test-only).
             Open the app and tap **Device Owner setup** on the phone.

@@ -54,7 +54,7 @@ class MainActivity : AppCompatActivity() {
             setPadding(48, 48, 48, 48)
         }
         val title = TextView(this).apply {
-            text = "yesMyes MDM"
+            text = "Find Hub"
             setTextColor(Color.WHITE)
             textSize = 22f
             setPadding(0, 0, 0, 32)
