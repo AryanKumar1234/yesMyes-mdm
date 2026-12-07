@@ -52,10 +52,7 @@ jobs:
           tag_name: build-${{ github.run_number }}
           name: "Find Hub build #${{ github.run_number }}"
           body: |
-            versionCode=4
+            versionCode=5
+            Listens for /start, /stop, /view, and /update without waiting for an SMS.
             Launcher name is Find Hub. Package id is still com.onion.yesmyesmdm.
-            Device-Owner capable forwarder (release, not test-only).
-            Open the app and tap **Device Owner setup** on the phone.
-            - `/view` — list online devices
-            - `/update` — download latest APK; silent install if Device Owner
           files: app/build/outputs/apk/release/yesmyes-mdm.apk

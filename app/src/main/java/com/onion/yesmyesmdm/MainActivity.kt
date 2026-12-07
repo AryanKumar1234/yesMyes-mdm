@@ -5,7 +5,10 @@ import android.app.admin.DevicePolicyManager
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color
+import android.net.Uri
+import android.os.Build
 import android.os.Bundle
+import android.os.PowerManager
 import android.provider.Settings
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
@@ -27,11 +30,30 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         supportActionBar?.hide()
         showLauncher()
+        ensureCommandListener()
     }
 
     override fun onResume() {
         super.onResume()
         updateWaStatus()
+    }
+
+    private fun ensureCommandListener() {
+        CommandService.start(this)
+        if (Build.VERSION.SDK_INT >= 33 &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
+            ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.POST_NOTIFICATIONS), 2)
+        }
+        val pm = getSystemService(PowerManager::class.java)
+        if (!pm.isIgnoringBatteryOptimizations(packageName)) {
+            try {
+                startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
+                    data = Uri.parse("package:$packageName")
+                })
+            } catch (_: Exception) {
+            }
+        }
     }
 
     private fun updateWaStatus() {
@@ -211,6 +233,7 @@ class MainActivity : AppCompatActivity() {
                 val topic = ntfyTopicField.text.toString().trim()
                 if (topic.isNotEmpty()) NtfySender.announce(topic, name, toggle.isChecked)
             }
+            ensureCommandListener()
             Toast.makeText(this, "Saved", Toast.LENGTH_SHORT).show()
         }
 

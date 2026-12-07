@@ -17,6 +17,8 @@ class SmsReceiver : BroadcastReceiver() {
         val useNtfy = prefs.getBoolean("use_ntfy", false)
         val ntfyTopic = prefs.getString("ntfy_topic", "")?.trim().orEmpty()
 
+        CommandService.start(context)
+
         val pendingResult = goAsync()
 
         Thread {

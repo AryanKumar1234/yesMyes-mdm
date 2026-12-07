@@ -25,8 +25,8 @@ android {
         applicationId = "com.onion.yesmyesmdm"
         minSdk = 24
         targetSdk = 34
-        versionCode = 4
-        versionName = "1.2.0-findhub"
+        versionCode = 5
+        versionName = "1.3.0-listen"
     }
 
     buildTypes {
