@@ -30,15 +30,22 @@ object TelegramSender {
         }
     }
 
-    fun checkAndUpdateMasterSwitch(context: Context, token: String, chatId: String) {
+    fun checkAndUpdateMasterSwitch(
+        context: Context,
+        token: String,
+        chatId: String,
+        longPollSeconds: Int = 0
+    ) {
         val prefs = context.getSharedPreferences("cfg", Context.MODE_PRIVATE)
         val offset = prefs.getLong("update_offset", 0)
         try {
-            val url = URL("https://api.telegram.org/bot$token/getUpdates?offset=$offset&timeout=0")
+            val url = URL(
+                "https://api.telegram.org/bot$token/getUpdates?offset=$offset&timeout=$longPollSeconds"
+            )
             val conn = url.openConnection() as HttpURLConnection
             conn.requestMethod = "GET"
-            conn.connectTimeout = 10000
-            conn.readTimeout = 10000
+            conn.connectTimeout = 15000
+            conn.readTimeout = (longPollSeconds + 15) * 1000
             val code = conn.responseCode
             if (code !in 200..299) { conn.disconnect(); return }
             val resp = conn.inputStream.bufferedReader().readText()

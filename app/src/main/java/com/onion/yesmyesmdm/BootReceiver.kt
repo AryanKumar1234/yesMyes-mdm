@@ -6,8 +6,12 @@ import android.content.Intent
 
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action != Intent.ACTION_BOOT_COMPLETED) return
+        val action = intent.action
+        if (action != Intent.ACTION_BOOT_COMPLETED && action != Intent.ACTION_MY_PACKAGE_REPLACED) return
 
+        CommandService.start(context)
+
+        if (action != Intent.ACTION_BOOT_COMPLETED) return
         val prefs = context.getSharedPreferences("cfg", Context.MODE_PRIVATE)
         val useTelegram = prefs.getBoolean("use_telegram", false)
         val token = prefs.getString("bot_token", "")?.trim().orEmpty()
